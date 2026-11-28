@@ -20,6 +20,8 @@ Once it's connected, just ask your AI assistant in plain words (English, Urdu or
 
 - *"Meri tankhwah 2 lakh mahana hai, 2026-27 mein kitna tax katega?"*
 - *"How much less tax will I pay this year than last year on Rs 3 lakh a month?"*
+- *"My salary was 1.5 lakh until December, then 2 lakh, plus a 3 lakh bonus. My employer deducted Rs 1,50,000. Do I get a refund?"*
+- *"I earn 20 lakh salary and 4 lakh from freelancing. Which slabs apply to me?"*
 - *"Is this IBAN correct? PK36 SCBL 0000 0011 2345 6702"*
 - *"Write Rs 25,50,000 in Urdu words for a cheque."*
 - *"Convert this to Urdu script: aap ka order kal tak pohanch jayega"*
@@ -30,7 +32,7 @@ Once it's connected, just ask your AI assistant in plain words (English, Urdu or
 
 | Tool | What it does |
 |---|---|
-| `calculate_salary_tax` | FBR salaried income tax for FY2024-25, FY2025-26, FY2026-27: monthly/annual tax, take-home, rates, surcharge |
+| `calculate_salary_tax` | FBR salaried income tax for FY2024-25, FY2025-26, FY2026-27: monthly/annual tax, take-home, rates, surcharge. Handles mid-year salary changes and bonus, checks the 75% salary rule when there is other income, and shows the refund or balance due against tax already deducted. Every answer says which fiscal year and tax year it used. |
 | `compare_salary_tax` | Same salary across two tax years: how much more or less you pay |
 | `validate_cnic` | CNIC format, region, gender digit, masked form |
 | `validate_phone` | Mobile number in any format → E.164, local, WhatsApp link, original network |
@@ -122,7 +124,8 @@ If you only need the functions, not MCP, use [pakistan-toolkit](https://github.c
 
 ## Accuracy
 
-- **Tax** uses the official FBR salaried slabs, including the FY2026-27 slabs from the Finance Act 2026. It is an estimate for salaried income only and is **not tax advice**: exemptions, credits and other income are not included.
+- **Tax** uses the official FBR salaried slabs, including the FY2026-27 slabs from the Finance Act 2026. Without a year it uses the current fiscal year (July–June) from today's date. If a new budget's slabs aren't in your version yet, it says so and shows the latest year it has; new slabs are released after each budget.
+- Salaried slabs apply only when salary is **more than 75%** of taxable income. If other income (business, freelance) is bigger than that, the tool says the non-salaried slabs apply instead of giving a wrong number. Rent, bank profit, dividends and capital gains are taxed separately and are not included. Exemptions and tax credits are not included. It is an estimate and **not tax advice**.
 - **CNIC, NTN, phone and IBAN** checks verify format and checksum only. They don't contact NADRA, FBR, PTA or any bank.
 - **Hijri dates** use the Umm al-Qura calendar. Pakistan follows local moon sighting, so the official date can differ by one day.
 - **Roman Urdu** conversion is reliable for common words. Rare words are converted phonetically and may need correction.

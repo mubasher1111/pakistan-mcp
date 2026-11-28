@@ -59,6 +59,34 @@ test('calculate_salary_tax rejects bad input', async () => {
   assert.equal(y.isError, true);
 });
 
+test('calculate_salary_tax v1.1: year shown, mid-year change, 75% rule, refund', async () => {
+  const r = (await call('calculate_salary_tax', { monthly_income: 200000 })).structuredContent;
+  assert.equal(r.taxYear, 2027);
+  assert.equal(r.yearSource, 'current');
+  assert.equal(r.rules_used, 'FBR salaried slabs for FY2026-27 (tax year 2027)');
+
+  const p = (await call('calculate_salary_tax', {
+    salary_periods: [{ months: 6, monthly_income: 150000 }, { months: 6, monthly_income: 200000 }],
+    bonus: 300000, year: '2026-27',
+  })).structuredContent;
+  assert.equal(p.annualTax, 156000);
+
+  const mixed = (await call('calculate_salary_tax', { annual_income: 2_000_000, other_income: 400_000, year: '2026-27' })).structuredContent;
+  assert.deepEqual([mixed.taxableIncome, mixed.salaryShare, mixed.annualTax], [2_400_000, 83.33, 156000]);
+  const notSalaried = await call('calculate_salary_tax', { annual_income: 1_000_000, other_income: 1_000_000 });
+  assert.equal(notSalaried.isError, true);
+  assert.match(notSalaried.content[0].text, /more than 75%/);
+
+  const due = (await call('calculate_salary_tax', { monthly_income: 200000, tax_deducted: 150000, year: '2026-27' })).structuredContent;
+  assert.equal(due.balanceStatus, 'payable');
+  assert.equal(due.formatted.balance, 'Rs 6,000 still payable');
+  const refund = (await call('calculate_salary_tax', { monthly_income: 200000, tax_deducted: 160000, year: '2026-27' })).structuredContent;
+  assert.equal(refund.formatted.balance, 'Rs 4,000 refundable');
+
+  const two = await call('calculate_salary_tax', { monthly_income: 1, annual_income: 12 });
+  assert.match(two.content[0].text, /exactly one/);
+});
+
 test('compare_salary_tax', async () => {
   const r = await call('compare_salary_tax', { monthly_income: 300000 });
   assert.equal(r.structuredContent.annualSaving, 50000);

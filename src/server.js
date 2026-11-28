@@ -9,7 +9,7 @@ import { z } from 'zod';
 import * as pk from 'pakistan-toolkit';
 import * as ur from 'urdu-toolkit';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const YEARS = pk.getSupportedYears();
@@ -51,31 +51,63 @@ export function createServer() {
       title: 'Pakistan salary income tax',
       description:
         `Calculates income tax for a SALARIED individual in Pakistan using the official FBR slabs. ` +
-        `Supported fiscal years: ${YEARS.join(', ')} (default: latest, ${pk.LATEST_FISCAL_YEAR}). ` +
-        `Give either monthly_income or annual_income in PKR (gross taxable salary). Returns monthly and annual tax, ` +
-        `take-home pay, effective and marginal rate, and the surcharge if any. This is an estimate: it does not ` +
-        `include exemptions, tax credits or non-salary income.`,
+        `Supported fiscal years: ${YEARS.join(', ')}. Without a year it uses the CURRENT fiscal year (July-June) ` +
+        `from today's date; if that year's slabs are not available yet it uses the latest year and returns a ` +
+        `year_note you must show the user. Always tell the user which fiscal year (and tax year) the answer uses. ` +
+        `If the user asks about "current" or "this year" without saying which, use the default. ` +
+        `Give ONE of monthly_income, annual_income or salary_periods (for a salary that changed during the year, ` +
+        `or for someone who joined mid-year). Optional: bonus; other_income (business or freelance income taxed ` +
+        `at normal rates; NOT rent, bank profit, dividends or capital gains, which are taxed separately); and ` +
+        `tax_deducted (tax already deducted that year) to see whether a refund is due or more tax is payable. ` +
+        `Salaried slabs apply only when salary is MORE than 75% of taxable income; otherwise this tool returns an ` +
+        `error explaining that the non-salaried slabs apply. Estimate only: no exemptions, credits or rebates.`,
       inputSchema: z.object({
         monthly_income: z.number().nonnegative().optional().describe('Gross monthly taxable salary in PKR'),
         annual_income: z.number().nonnegative().optional().describe('Gross annual taxable salary in PKR'),
-        year: z.enum(YEARS).optional().describe(`Fiscal year, e.g. "${pk.LATEST_FISCAL_YEAR}"`),
+        salary_periods: z.array(z.object({
+          months: z.number().int().min(1).max(12).describe('Number of months at this salary'),
+          monthly_income: z.number().nonnegative().describe('Gross monthly taxable salary in PKR for those months'),
+        })).min(1).optional()
+          .describe('Salary that changed during the fiscal year, e.g. [{months:6, monthly_income:150000}, {months:6, monthly_income:200000}]'),
+        bonus: z.number().nonnegative().optional().describe('Bonus or other lump-sum taxable salary for the year, PKR'),
+        other_income: z.number().nonnegative().optional()
+          .describe('Annual business/freelance income taxed at normal rates, PKR. Not rent, bank profit, dividends or capital gains.'),
+        tax_deducted: z.number().nonnegative().optional().describe('Tax already deducted for this fiscal year (e.g. by the employer), PKR'),
+        year: z.enum(YEARS).optional().describe('Fiscal year, e.g. "2026-27". Default: the current fiscal year.'),
       }),
       annotations: READ_ONLY,
     },
-    async ({ monthly_income, annual_income, year }) => {
-      if (monthly_income === undefined && annual_income === undefined) {
-        return fail('Provide monthly_income or annual_income.');
+    async ({ monthly_income, annual_income, salary_periods, bonus, other_income, tax_deducted, year }) => {
+      const given = [monthly_income, annual_income, salary_periods].filter((v) => v !== undefined).length;
+      if (given !== 1) return fail('Provide exactly one of monthly_income, annual_income or salary_periods.');
+      let r;
+      try {
+        r = pk.calculateSalaryTax({
+          monthlyIncome: monthly_income,
+          annualIncome: annual_income,
+          salaryPeriods: salary_periods?.map((p) => ({ months: p.months, monthlyIncome: p.monthly_income })),
+          bonus, otherIncome: other_income, taxDeducted: tax_deducted, year,
+        });
+      } catch (err) {
+        return fail(err.message);
       }
-      const r = pk.calculateSalaryTax({ monthlyIncome: monthly_income, annualIncome: annual_income, year });
-      return ok({
+      const yearLabel = `FY${r.year} (tax year ${r.taxYear})`;
+      const out = {
         ...r,
+        rules_used: `FBR salaried slabs for ${yearLabel}`,
         formatted: {
           monthlyTax: pk.formatPKR(r.monthlyTax),
           annualTax: pk.formatPKR(r.annualTax),
           monthlyTakeHome: pk.formatPKR(r.monthlyTakeHome),
         },
         note: 'Estimate for salaried individuals under FBR slabs; not tax advice.',
-      });
+      };
+      if (r.balanceStatus) {
+        out.formatted.balance = r.balanceStatus === 'payable'
+          ? `${pk.formatPKR(r.balance)} still payable`
+          : r.balanceStatus === 'refundable' ? `${pk.formatPKR(-r.balance)} refundable` : 'Nothing payable or refundable';
+      }
+      return ok(out);
     },
   );
 
