@@ -1,0 +1,31 @@
+{
+  "tax_year": 2026,
+  "salary": { "monthly": 200000 },
+  "other_income": 0,
+  "tax_deducted": {
+    "items": [
+      { "what": "Tax deducted from salary by employer", "amount": 158000 },
+      { "what": "Tax on mobile phone bills", "amount": 1800 }
+    ]
+  },
+  "wealth": {
+    "opening_net_assets": 2500000,
+    "assets": [
+      { "what": "Residential plot (cost)", "amount": 1500000 },
+      { "what": "Motorcycle (cost)", "amount": 180000 },
+      { "what": "Gold jewellery (cost)", "amount": 600000 },
+      { "what": "Bank balance 30 June", "amount": 480200 },
+      { "what": "Cash in hand 30 June", "amount": 40000 }
+    ],
+    "liabilities": [],
+    "other_inflows": [
+      { "what": "Gift from father (bank transfer)", "amount": 100000 }
+    ],
+    "personal_expenses": [
+      { "what": "Household and food", "amount": 1500000 },
+      { "what": "House rent", "amount": 360000 },
+      { "what": "Electricity, gas, water, phone", "amount": 180000 }
+    ],
+    "other_outflows": []
+  }
+}

@@ -47,6 +47,29 @@ Once it's connected, just ask your AI assistant in plain words (English, Urdu or
 
 All tools are **read-only**, run **locally** on your computer, and need **no API key or internet**. Nothing you ask is sent anywhere by this server.
 
+## Tax return assistant (new)
+
+A Claude skill that helps a **salaried** person prepare their FBR income tax return and wealth
+statement before they open IRIS. Claude asks the right questions (salary, bonus, tax already
+deducted, assets, liabilities, expenses), then a tested script works out the tax, the **refund or
+balance payable**, and whether the wealth statement **reconciles to zero**, which IRIS requires
+before you can submit. You get a filing sheet of what to enter where. You submit on IRIS yourself;
+Claude never asks for your IRIS login.
+
+**Claude Code** (installs the skill and this MCP server together):
+
+```text
+/plugin marketplace add mubasher1111/pakistan-mcp
+/plugin install pakistan-tax@zexcart-pakistan
+```
+
+**Claude.ai / Claude Desktop:** download `tax-return.zip` from the
+[releases](https://github.com/mubasher1111/pakistan-mcp/releases) and upload it in
+Settings → Capabilities → Skills (code execution must be on).
+
+Then ask: *"Meri tax return tayyar karni hai, tax year 2026"*. Covers salaried returns where
+salary is more than 75% of taxable income, tax years 2025-2027. Not tax advice.
+
 ## Setup
 
 You need [Node.js](https://nodejs.org) 20 or newer.

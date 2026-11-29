@@ -1,0 +1,12 @@
+{
+  "name": "zexcart-pakistan",
+  "description": "Pakistan tools for Claude, by ZexCart",
+  "owner": { "name": "ZexCart", "url": "https://zexcart.site" },
+  "plugins": [
+    {
+      "name": "pakistan-tax",
+      "source": "./plugin",
+      "description": "Prepare a salaried tax return and wealth statement for FBR IRIS, plus the pakistan-mcp tools (tax, CNIC, IBAN, Urdu)"
+    }
+  ]
+}

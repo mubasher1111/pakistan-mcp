@@ -1,0 +1,11 @@
+{
+  "name": "pakistan-tax",
+  "displayName": "Pakistan Tax",
+  "version": "1.0.0",
+  "description": "Prepare a salaried income tax return and wealth statement for FBR IRIS: guided questions, tax and refund calculation, and a wealth reconciliation check, plus the pakistan-mcp tools",
+  "author": { "name": "ZexCart", "url": "https://zexcart.site" },
+  "homepage": "https://zexcart.site/pakistan-mcp/",
+  "repository": "https://github.com/mubasher1111/pakistan-mcp",
+  "license": "MIT",
+  "keywords": ["pakistan", "fbr", "tax-return", "iris", "wealth-statement", "income-tax"]
+}
